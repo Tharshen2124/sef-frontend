@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BlueFileInput } from "../../components/General/BlueFileInput";
 import { supabase } from "../../utils/supabaseClient";
+import { logEvent } from "../../utils/logger";
 import { useNavigate } from "react-router-dom";
 import useAuthStore from "../../store/useAuthStore";
 import HawkerNavigationBar from "../../components/Hawkers/HawkerNavigationBar";
@@ -123,7 +124,13 @@ export default function ApplyForLicensePage() {
 
         } catch (error) {
             setIsSubmitting(false);
-            console.error(error.message);
+            logEvent({
+                level: 'error',
+                action: 'license_application_submit',
+                status: 'failed',
+                userId: hawkerId,
+                errorMessage: error.message,
+            });
             setErrors({ form: error.message });
         }
     }
@@ -281,7 +288,13 @@ export default function ApplyForLicensePage() {
         
         if(uploadError) {
             alert("Error occured, cannot upload license application. Please check the inputted information is correct.")
-            console.log("Error occured", uploadError)
+            logEvent({
+                level: 'error',
+                action: 'upload_license_application',
+                status: 'failed',
+                userId: hawkerId,
+                errorMessage: uploadError.message,
+            });
         }
     }
 
@@ -298,7 +311,13 @@ export default function ApplyForLicensePage() {
 
         if(uploadError) {
             alert("Error occured, cannot upload business info. Please check the inputted information is correct.")
-            console.error("error occured", uploadError);
+            logEvent({
+                level: 'error',
+                action: 'upload_business_info',
+                status: 'failed',
+                userId: hawkerId,
+                errorMessage: uploadError.message,
+            });
         }
     }
 
@@ -314,7 +333,13 @@ export default function ApplyForLicensePage() {
 
         if(uploadError) {
             alert("Error occured, cannot upload finance details. Please check the inputted information is correct.")
-            console.error("error occured", uploadError);
+            logEvent({
+                level: 'error',
+                action: 'upload_finance_details',
+                status: 'failed',
+                userId: hawkerId,
+                errorMessage: uploadError.message,
+            });
         }
     }
 
@@ -330,7 +355,13 @@ export default function ApplyForLicensePage() {
             });
 
         if(uploadError) {
-            console.error("error occured", uploadError);
+            logEvent({
+                level: 'error',
+                action: 'upload_passport_photo',
+                status: 'failed',
+                userId: hawkerId,
+                errorMessage: uploadError.message,
+            });
         }
 
         const { data: getData } = await supabase
@@ -339,7 +370,14 @@ export default function ApplyForLicensePage() {
             .getPublicUrl(uploadData.path);   
         
         if(!getData) {
-            console.error("No image retrieved")
+            logEvent({
+                level: 'error',
+                action: 'get_passport_photo_url',
+                status: 'failed',
+                userId: hawkerId,
+                errorCode: 'no_public_url',
+                errorMessage: 'No public URL returned for passport photo',
+            });
         }
         
         return getData.publicUrl
@@ -357,7 +395,13 @@ export default function ApplyForLicensePage() {
         });
 
         if(uploadError) {
-            console.error("error occured", uploadError);
+            logEvent({
+                level: 'error',
+                action: 'upload_payment_proof',
+                status: 'failed',
+                userId: hawkerId,
+                errorMessage: uploadError.message,
+            });
         }
 
         const { data: getData } = await supabase
@@ -366,7 +410,14 @@ export default function ApplyForLicensePage() {
             .getPublicUrl(uploadData.path);   
         
         if(!getData) {
-            console.error("No image retrieved")
+            logEvent({
+                level: 'error',
+                action: 'get_payment_proof_url',
+                status: 'failed',
+                userId: hawkerId,
+                errorCode: 'no_public_url',
+                errorMessage: 'No public URL returned for payment proof',
+            });
         }
         
         return getData.publicUrl
@@ -384,7 +435,13 @@ export default function ApplyForLicensePage() {
         });
 
         if(uploadError) {
-            console.error("error occured", uploadError);
+            logEvent({
+                level: 'error',
+                action: 'upload_food_handling_certificate',
+                status: 'failed',
+                userId: hawkerId,
+                errorMessage: uploadError.message,
+            });
         }
 
         const { data: getData } = await supabase
@@ -393,7 +450,14 @@ export default function ApplyForLicensePage() {
             .getPublicUrl(uploadData.path);   
         
         if(!getData) {
-            console.error("No image retrieved")
+            logEvent({
+                level: 'error',
+                action: 'get_food_handling_certificate_url',
+                status: 'failed',
+                userId: hawkerId,
+                errorCode: 'no_public_url',
+                errorMessage: 'No public URL returned for food handling certificate',
+            });
         }
         
         return getData.publicUrl
@@ -411,7 +475,13 @@ export default function ApplyForLicensePage() {
         });
 
         if(uploadError) {
-            console.error("error occured", uploadError);
+            logEvent({
+                level: 'error',
+                action: 'upload_typhoid_injection_card',
+                status: 'failed',
+                userId: hawkerId,
+                errorMessage: uploadError.message,
+            });
         }
 
         const { data: getData } = await supabase
@@ -420,7 +490,14 @@ export default function ApplyForLicensePage() {
             .getPublicUrl(uploadData.path);   
         
         if(!getData) {
-            console.error("No image retrieved")
+            logEvent({
+                level: 'error',
+                action: 'get_typhoid_card_url',
+                status: 'failed',
+                userId: hawkerId,
+                errorCode: 'no_public_url',
+                errorMessage: 'No public URL returned for typhoid injection card',
+            });
         }
         
         return getData.publicUrl

@@ -2,6 +2,7 @@ import { BlueFileInput } from "../components/General/BlueFileInput";
 import HawkTuahLogo from "../assets/hawkTuahLogo.svg"
 import { useState } from "react";
 import { supabase } from "../utils/supabaseClient";
+import { logEvent } from "../utils/logger";
 import useAuthStore from "../store/useAuthStore";
 import { useNavigate } from "react-router-dom";
 import { races } from "../utils/races";
@@ -84,7 +85,12 @@ export default function HawkerSignUpPage() {
 
         } catch (error) {
             setIsSubmitting(false);
-            console.error(error.message);
+            logEvent({
+                level: 'error',
+                action: 'hawker_signup_submit',
+                status: 'failed',
+                errorMessage: error.message,
+            });
             setErrors({ form: error.message });
         }
     
@@ -155,7 +161,6 @@ export default function HawkerSignUpPage() {
             minAllowedDate.setFullYear(today.getFullYear() - 18);
     
             if (birthDateObj > minAllowedDate) {
-                console.log("hello");
                 newErrors.birthDate = "You must be 18 years and above to register as a hawker.";
             }
         }    
@@ -190,7 +195,12 @@ export default function HawkerSignUpPage() {
         });
 
         if(uploadError) {
-            console.error("HawkerImage", uploadError);
+            logEvent({
+                level: 'error',
+                action: 'upload_hawker_image',
+                status: 'failed',
+                errorMessage: uploadError.message,
+            });
         }
 
         const { data: getData } = await supabase
@@ -199,7 +209,13 @@ export default function HawkerSignUpPage() {
             .getPublicUrl(uploadData.path);   
         
         if(!getData) {
-            console.error("No image retrieved")
+            logEvent({
+                level: 'error',
+                action: 'get_hawker_image_url',
+                status: 'failed',
+                errorCode: 'no_public_url',
+                errorMessage: 'No public URL returned for hawker image',
+            });
         }
         
         return getData.publicUrl
